@@ -5,27 +5,24 @@ https://alexanderelias.com/ur5-ik/
 
 This code is based on IK-Geo: https://github.com/rpiRobotics/ik-geo
 
-
-Diagrams are made with my MATLAB diagrams library: https://github.com/aelias36/matlab-diagrams
-
 ## Python translation
 
-This repository now contains a Python translation of the original MATLAB
-project. The environment and packages are managed with
-[pixi](https://pixi.sh). The original `.m` files are kept as the reference
-implementation.
+This repository is a Python translation of the original MATLAB project. The
+original MATLAB sources have been removed; everything here is Python (plus the
+generated IKFast XML files under `ikfast/`). The environment and packages are
+managed with [pixi](https://pixi.sh).
 
 ### Quick start
 
 ```bash
 pixi install        # create the environment (Python 3.12 + numpy + ik-geo)
 pixi run test       # run the pytest suite
-pixi run demo       # ur5_single_file.m  -> FK/IK demo
-pixi run derive     # ur5_derive_kinematic_params.m
-pixi run singular   # testing/ur5_singular_solution_demo.m
-pixi run path       # demo_video/generate_path.m (numeric part only)
-pixi run ikfast     # ikfast/ur5_generate_ikfast_urdf.m
-pixi run bench      # testing/ur5_timing_test.m (pure-Python benchmark)
+pixi run demo       # self-contained FK/IK demo
+pixi run derive     # derive UR5e POE parameters from DH parameters
+pixi run singular   # IK at a singular configuration
+pixi run path       # IK along a straight-line Cartesian path (numeric part)
+pixi run ikfast     # generate the OpenRAVE/IKFast XML files
+pixi run bench      # accuracy and pure-Python timing benchmark
 ```
 
 ### Layout
@@ -39,7 +36,7 @@ src/ur5_ik/
   derive.py        dh_to_kin, detect_/print_intersecting_parallel_axes
   ikfast.py        generate_openrave_xml
   ikgeo.py         adapter for the `ik-geo` PyPI package
-scripts/           command-line ports of the original MATLAB scripts
+scripts/           command-line demos and benchmarks
 tests/             pytest suite (kinematics, IK, derive, IKFast, ik-geo cross-check)
 ```
 
@@ -47,8 +44,8 @@ tests/             pytest suite (kinematics, IK, derive, IKFast, ik-geo cross-ch
 
 The translation uses the [ik-geo](https://pypi.org/project/ik-geo/) PyPI
 package (the Rust-backed general IK solver) wherever it provides the required
-functionality, and ports the remaining helpers directly from the BSD-3-Clause
-IK-Geo MATLAB sources.
+functionality, and provides the remaining helpers itself based on the
+BSD-3-Clause IK-Geo algorithms.
 
 What the `ik-geo` package provides:
 
@@ -63,20 +60,20 @@ What it does **not** provide (therefore reimplemented in this repository):
   printing helpers (see `derive.py`).
 - `fwdkin_inter`, `robotjacobian`, `closest_q` (see `kinematics.py`).
 - `generate_openrave_xml` (see `ikfast.py`).
-- The `diagrams` plotting helpers and Robotics System Toolbox rendering.
+- Plotting and robot rendering helpers.
 
 Two additional details about the `ik-geo` package are handled in `ikgeo.py`:
 
 1. It uses the transposed rotation convention: its `forward_kinematics`
    returns `R.T` and `get_ik` expects `R.T`. The adapter converts to/from the
-   MATLAB convention used throughout this project.
+   convention used throughout this project.
 2. Its built-in `Robot.ur5()` uses a different UR5 model than the tutorial's
    UR5e parameters. The adapter instead builds a
    `three_parallel_two_intersecting` robot from the tutorial's `H`/`P`.
 
-### Rendering is not ported
+### Rendering is not included
 
-In line with the original request, the rendering-only pieces are not
-translated: `diagrams/*.m`, the robot animation/GIF export in
-`demo_video/generate_path.m`, and `demo_video/generate_webp.py` (already
-Python). All numeric path generation and IK results are still reproduced.
+The rendering-only parts of the original project (3D diagrams and the robot
+animation/GIF export) were not carried over. `demo_video/generate_webp.py`
+remains for compositing externally rendered PNG frames; all numeric path
+generation and IK results are reproduced.
