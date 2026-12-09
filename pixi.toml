@@ -1,0 +1,22 @@
+[workspace]
+name = "ik-geo-ur5"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = "3.12.*"
+numpy = ">=1.26"
+pytest = ">=8"
+
+[pypi-dependencies]
+ik-geo = "==1.0.3"
+ur5-ik = { path = ".", editable = true }
+
+[tasks]
+test = "pytest -q"
+demo = "python scripts/ur5_single_file.py"
+derive = "python scripts/ur5_derive_kinematic_params.py"
+singular = "python scripts/ur5_singular_solution_demo.py"
+path = "python scripts/generate_path.py"
+ikfast = "python scripts/ur5_generate_ikfast_urdf.py"
+bench = "python scripts/ur5_timing_test.py"

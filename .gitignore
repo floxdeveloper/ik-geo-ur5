@@ -29,3 +29,16 @@ codegen/
 
 # Octave session info
 octave-workspace
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.pixi/
+build/
+dist/
+.venv/
+*.png
+*.gif
+*.webp
