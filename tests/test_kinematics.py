@@ -47,3 +47,31 @@ def test_jacobian_is_finite_and_singular_at_zero():
     assert J.shape == (6, 6)
     assert np.all(np.isfinite(J))
     assert np.min(np.linalg.svd(J, compute_uv=False)) < 1e-6
+
+
+def _log_so3(R):
+    angle = np.arccos(np.clip(0.5 * (np.trace(R) - 1.0), -1.0, 1.0))
+    if angle < 1e-12:
+        return np.zeros(3)
+    return angle / (2.0 * np.sin(angle)) * np.array(
+        [R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]]
+    )
+
+
+def test_jacobian_matches_finite_difference():
+    kin = ur5e_kin()
+    rng = np.random.default_rng(7)
+    q = rand_angle(6, rng=rng)
+    J = robotjacobian(kin, q)
+
+    step = 1e-6
+    for i in range(6):
+        q_plus = q.copy()
+        q_minus = q.copy()
+        q_plus[i] += step
+        q_minus[i] -= step
+        R_plus, p_plus = fwdkin(kin, q_plus)
+        R_minus, p_minus = fwdkin(kin, q_minus)
+        omega = _log_so3(R_plus @ R_minus.T) / (2.0 * step)
+        velocity = (p_plus - p_minus) / (2.0 * step)
+        assert np.allclose(J[:, i], np.concatenate([omega, velocity]), atol=1e-6)

@@ -74,13 +74,14 @@ def fwdkin_inter(kin: Kinematics, theta, inter) -> tuple[np.ndarray, np.ndarray,
     """
     theta = np.asarray(theta, dtype=float).reshape(-1)
     inter = list(inter)
+    inter_set = set(inter)
     p = kin.P[:, 0].copy()
     R = np.eye(3)
     p_inter = np.full((3, len(inter)), np.nan)
     i_inter = 0
 
     for i in range(kin.n_joints):
-        if i in inter:
+        if i in inter_set:
             p_inter[:, i_inter] = p
             i_inter += 1
 

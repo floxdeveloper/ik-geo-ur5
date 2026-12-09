@@ -59,6 +59,7 @@ def ur5e_kin_before() -> Kinematics:
 
 
 def _solve(R_06, p_0T, kin, first_only: bool, always_8: bool):
+    assert kin.n_joints == 6, "UR5 IK solver requires exactly 6 joints"
     P = kin.P
     H = kin.H
 

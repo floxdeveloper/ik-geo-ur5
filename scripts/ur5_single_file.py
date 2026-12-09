@@ -12,6 +12,7 @@ from ur5_ik import (
     rand_angle,
     rot,
     ur5e_kin,
+    wrap_to_pi,
 )
 from ur5_ik.ikgeo import ik_ur as ik_ur_ikgeo
 from ur5_ik.mathutils import ex, ez
@@ -61,7 +62,7 @@ def main() -> None:
     Q, is_LS = ik_ur(R_06, p_0T, kin)
     print(f"\nFound {Q.shape[1]} local IK solutions (any least-squares: {bool(is_LS.any())})")
     print("Per-solution joint error Q - q (wrapped):")
-    print(np.array2string((Q - q[:, None] + np.pi) % (2 * np.pi) - np.pi, precision=2, suppress_small=True))
+    print(np.array2string(wrap_to_pi(Q - q[:, None]), precision=2, suppress_small=True))
 
     q_best, idx, err = closest_q(Q, q)
     print(f"\nClosest solution #{idx} has max error {err:.3e} rad")
